@@ -532,6 +532,7 @@ class Chronos2Model(PreTrainedModel):
         quantile_loss = 2 * torch.abs(
             (future_target - quantile_preds) * ((future_target <= quantile_preds).float() - quantiles)
         )
+        print("loss shape", quantile_loss.shape)
         inv_future_covariate_mask = 1 - rearrange(
             patched_future_covariates_mask,
             "b n p -> b 1 (n p)",
@@ -539,6 +540,7 @@ class Chronos2Model(PreTrainedModel):
             n=num_output_patches,
             p=output_patch_size,
         )
+        print("future_covariate_mask shape", inv_future_covariate_mask.shape)
         # the first components masks any missing targets and the second component masks known future values
         loss_mask = future_target_mask.float() * inv_future_covariate_mask
         loss = quantile_loss * loss_mask
